@@ -132,14 +132,20 @@ The session takes the PR through to merge on its own, with one exception
 for scope. It fixes what belongs with the change and opens an issue unasked
 only for plainly separate work. When something it finds needs your choice, or
 could go either way between the PR and a new issue, it asks you, and it does
-not mark the PR ready or land it until you answer.
+not open the PR or land it until you answer.
+
+The session keeps its branch local while it works. Every push to a PR, a
+draft's included, starts the repository's CI, and in some repositories each
+run takes hours of billed minutes, so the session pushes once, opening the PR
+ready for review, when reviews and verification are done. After that it
+pushes only to fix something, with every fix it knows about in one push.
 
 A customer-facing change (UI, public API, CLI output, or anything else a
 customer could check by hand) is first verified the way a customer would use it: in a headless
 browser through Playwright for UI, before and after the fix. When that is
 conclusive, the session merges. When it is not (the problem would not
 reproduce, the app would not run, or a criterion needs a person's judgment),
-the session marks the PR ready, says what it could and could not verify,
+the session opens the PR, says what it could and could not verify,
 gives steps for you to check the rest, and merges only once you approve.
 
 In Herdr, the line under the workspace in the sidebar shows `Issue: #123` in
@@ -152,7 +158,7 @@ the displayed name changes; the agent keeps its name. To set it by hand from
 the session's pane, run `plugins/issue-herd/scripts/show-pr [<PR>]`.
 
 The session reproduces the problem before fixing it, but a reproduction is
-not automatically a permanent test. Before the PR is ready it keeps a test
+not automatically a permanent test. Before the PR opens it keeps a test
 only when it guards a lasting property of the product and is cheap; an
 expensive guard keeps a small case in the main suite and puts the full sweep
 in the repository's less frequent tier; anything else stays out of the

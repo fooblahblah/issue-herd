@@ -697,7 +697,7 @@ def test_several_issues_are_told_they_share_one_pr(harness):
     prompt = prompt_sent(calls)
     assert "{{" not in prompt
     assert (
-        "These issues are fixed together, on one branch and in one draft PR." in prompt
+        "These issues are fixed together, on one branch and in one PR." in prompt
     )
     assert "one `Closes #N` line per issue." in prompt
     assert "Ensure the PR closes every referenced issue." in prompt
