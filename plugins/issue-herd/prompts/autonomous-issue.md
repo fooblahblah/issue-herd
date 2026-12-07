@@ -1,7 +1,7 @@
 Let's start working on {{ISSUES}}.
 {{#multi}}
 
-These issues are fixed together, on one branch and in one draft PR. Wherever
+These issues are fixed together, on one branch and in one PR. Wherever
 this prompt says "the issue", it means each of them: every issue's
 requirements and acceptance criteria must be met. The PR description carries
 one `Closes #N` line per issue. If one of them turns out to be separate work
@@ -49,8 +49,8 @@ Ask with AskUserQuestion where you have it; otherwise end your turn with the
 question. Say what you found and why it matters, give each way to resolve it
 with fixing it in this PR and opening an issue among the options, and
 recommend one. Ask as soon as the answer would change the work ahead;
-otherwise finish the rest and ask before marking the PR ready. Do not mark the
-PR ready or land it while a question is unanswered. Open an issue for it only
+otherwise finish the rest and ask before opening the PR. Do not open the PR
+or land it while a question is unanswered. Open an issue for it only
 if I choose that.
 
 In your final message, name every issue you opened and give one line on why
@@ -103,9 +103,9 @@ changes:
 - Automated: what you ran, what you saw, and whether it was conclusive; for
   anything inconclusive, why.
 Write the steps for a person who has not read the code: concrete URLs,
-routes, commands, inputs, and expected results. Put the before-the-fix steps
-in the draft PR as soon as you have reproduced the issue, so it can be checked
-while the fix is in progress.
+routes, commands, inputs, and expected results. Write the before-the-fix
+steps down as soon as you have reproduced the issue, in your scratchpad
+directory until the PR is open.
 
 For a backend change, reproduce the problem with a test or a script and see it
 fail on `{{DEFAULT_BRANCH}}` before changing any code. Name it in the PR
@@ -114,7 +114,7 @@ description. Whether it stays in the suite is decided under TESTS TO KEEP.
 TESTS TO KEEP
 
 A reproduction proves the fix. It is not automatically a permanent test: every
-test you keep runs on every future PR. Before marking the PR ready, decide for
+test you keep runs on every future PR. Before opening the PR, decide for
 each test this PR adds, including any a reviewer asked for:
 - Keep it in the main suite only when it guards a lasting property of the
   product, something a later change could plausibly break, and it is cheap.
@@ -308,9 +308,25 @@ design workflow produce independent approaches and judge them before
 committing to one.
 {{/ultracode}}
 
-Create a draft PR early, after the first substantive commit, so the PR serves
-as the active tracking artifact. Create it with `--assignee @me`.
-Ensure the PR closes every referenced issue.
+PUSHING AND CI
+
+Every push to a PR's branch starts the repository's CI, a draft PR's too.
+A run can take hours and is billed by the minute, and a run cancelled by the
+next push is still billed for the minutes it used. So push as rarely as you
+can:
+- While you work, commit on the local branch but do not push it, and do not
+  open a PR, draft or otherwise.
+- Push once, and open the PR, when the work is ready to merge: reviews and
+  verification done and no question to me unanswered. Before that push, run
+  locally the tests and checks that bear on the change, so CI does not find
+  what you could have.
+- Open the PR ready for review, not as a draft, with `--assignee @me` and the
+  full description, Verification section included.
+  Ensure the PR closes every referenced issue.
+- Once the PR is open, push only to change it: to fix a CI failure, a
+  conflict, a review finding, or a problem I report. Fix everything you know
+  needs changing first, check it locally, and push the fixes together in one
+  push.
 
 Continue autonomously through:
 - implementation, with the tests TESTS TO KEEP allows;
@@ -349,14 +365,13 @@ Continue autonomously through:
   verification of a customer-facing change.
 
 Own the PR through completion:
-- push meaningful progress;
 - monitor required CI/status checks;
 - fix CI failures caused by this change;
 - keep the branch current with {{DEFAULT_BRANCH}} when necessary;
 - resolve merge conflicts if needed;
 - rerun appropriate verification after changes;
 - never bypass required checks, reviews, branch protection, or merge queues;
-- mark the draft PR ready when appropriate;
+- open the PR when the work is ready to merge (PUSHING AND CI);
 - merge with pr-land (below) using the repository's normal strategy once all
   requirements pass and, for a customer-facing change, automated verification
   was conclusive or I have approved it;
@@ -367,7 +382,8 @@ LANDING THE PR
 Other sessions merge into {{DEFAULT_BRANCH}} while you wait on CI, so land the
 PR with the plugin's lander instead of a polling loop of your own. Once
 nothing but CI stands between the PR and its merge (reviews and verification
-done, the PR marked ready, and any approval you need given), push, then run
+done, the PR open, and any approval you need given), make sure your HEAD is
+pushed, then run
 {{#claude}}
 this under the Monitor tool with its timeout at the maximum:
 {{/claude}}
@@ -415,7 +431,8 @@ example when I ask you to hold off, run `"{{PR_LAND}}" --stop <PR number>`.
 
 It exits 0 once the PR is merged. Otherwise its last line says why it
 stopped:
-- checks failed: when this change caused it, fix it and push. When a job
+- checks failed: when this change caused it, fix it, together with anything
+  else you know needs changing, and push once. When a job
   failed for reasons outside this change, such as a flaky test or a runner
   problem, re-run the failed jobs and run pr-land again once they show as
   queued or in progress. When a check that is not required keeps failing for
@@ -442,8 +459,8 @@ stopped:
 
 If automated verification of a customer-facing change fails, fix the change
 and run it again; that is not a reason to stop. Stop before merging only when
-it is inconclusive: once checks pass, reviews are done, and the PR is marked
-ready, end your turn with what the automated verification covered and what it
+it is inconclusive: once checks pass, reviews are done, and the PR is open,
+end your turn with what the automated verification covered and what it
 saw, what was inconclusive and why, the steps for me to check the rest by
 hand, and the PR link, and ask me to verify. When I approve, land the PR with
 pr-land. If I report a problem,
@@ -465,7 +482,7 @@ ends without a merge, leave the branch and `{{DEFAULT_BRANCH}}` as they are.
   not be synced, say so in your final message.
 
 You are authorized to create and push the branch, create and update the PR,
-update from {{DEFAULT_BRANCH}}, address CI failures, mark the PR ready, merge once all
+update from {{DEFAULT_BRANCH}}, address CI failures, merge once all
 normal repository requirements are satisfied (and, for a customer-facing
 change, once automated verification was conclusive or I have approved it),
 and then delete the local branch and sync local `{{DEFAULT_BRANCH}}` as described above.
